@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Website Suggester</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen flex flex-col items-center justify-center p-4">
+    <div class="bg-white rounded-lg shadow-lg p-6 w-full max-w-md">
+        <h1 class="text-2xl font-bold text-center text-gray-800 mb-4">Website Suggester</h1>
+        <p class="text-center text-gray-600 mb-6">Select your needs to get website recommendations!</p>
+        
+        <div class="mb-4">
+            <label class="block text-gray-700 font-semibold mb-2">What are you looking for?</label>
+            <select id="userNeed" class="w-full p-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="" disabled selected>Select an option</option>
+                <option value="learning">Learning & Education</option>
+                <option value="entertainment">Entertainment</option>
+                <option value="productivity">Productivity</option>
+                <option value="news">News</option>
+                <option value="social">Social Media</option>
+                <option value="shopping">Shopping</option>
+                <option value="health">Health & Fitness</option>
+                <option value="travel">Travel</option>
+            </select>
+        </div>
+        
+        <button onclick="suggestWebsites()" class="w-full bg-blue-500 text-white font-semibold py-2 rounded-md hover:bg-blue-600 transition">Get Suggestions</button>
+        
+        <div id="suggestions" class="mt-6 hidden">
+            <h2 class="text-xl font-semibold text-gray-800 mb-2">Suggested Websites</h2>
+            <ul id="websiteList" class="list-disc pl-5 space-y-2"></ul>
+        </div>
+    </div>
+
+    <script>
+        const websiteDatabase = {
+            learning: [
+                { name: "Khan Academy", url: "https://www.khanacademy.org", description: "Free online courses and tutorials." },
+                { name: "Coursera", url: "https://www.coursera.org", description: "Online courses from top universities." },
+                { name: "edX", url: "https://www.edx.org", description: "High-quality courses from global institutions." },
+                { name: "Udemy", url: "https://www.udemy.com", description: "Wide range of courses for all skill levels." },
+                { name: "Skillshare", url: "https://www.skillshare.com", description: "Creative and practical skill-based classes." }
+            ],
+            entertainment: [
+                { name: "Netflix", url: "https://www.netflix.com", description: "Streaming movies and TV shows." },
+                { name: "YouTube", url: "https://www.youtube.com", description: "Videos for all interests." },
+                { name: "Spotify", url: "https://www.spotify.com", description: "Music and podcast streaming." },
+                { name: "Hulu", url: "https://www.hulu.com", description: "TV shows and original content streaming." },
+                { name: "Twitch", url: "https://www.twitch.tv", description: "Live streaming for gamers and creators." }
+            ],
+            productivity: [
+                { name: "Trello", url: "https://trello.com", description: "Organize tasks with boards and cards." },
+                { name: "Notion", url: "https://www.notion.so", description: "All-in-one workspace for notes and tasks." },
+                { name: "Google Drive", url: "https://www.google.com/drive", description: "Cloud storage and collaboration." },
+                { name: "Asana", url: "https://asana.com", description: "Task and project management tool." },
+                { name: "Slack", url: "https://slack.com", description: "Team communication and collaboration." }
+            ],
+            news: [
+                { name: "BBC News", url: "https://www.bbc.com/news", description: "Global news coverage." },
+                { name: "Reuters", url: "https://www.reuters.com", description: "International news and insights." },
+                { name: "The Guardian", url: "https://www.theguardian.com", description: "In-depth news and analysis." },
+                { name: "CNN", url: "https://www.cnn.com", description: "Breaking news and global updates." },
+                { name: "Al Jazeera", url: "https://www.aljazeera.com", description: "International news with diverse perspectives." }
+            ],
+            social: [
+                { name: "X", url: "https://x.com", description: "Real-time updates and conversations." },
+                { name: "LinkedIn", url: "https://www.linkedin.com", description: "Professional networking and career growth." },
+                { name: "Reddit", url: "https://www.reddit.com", description: "Communities for every interest." },
+                { name: "Instagram", url: "https://www.instagram.com", description: "Photo and video sharing platform." },
+                { name: "Discord", url: "https://discord.com", description: "Community chat for gamers and groups." }
+            ],
+            shopping: [
+                { name: "Amazon", url: "https://www.amazon.com", description: "Online retail for a wide range of products." },
+                { name: "eBay", url: "https://www.ebay.com", description: "Online marketplace for new and used goods." },
+                { name: "Etsy", url: "https://www.etsy.com", description: "Handmade and vintage items." },
+                { name: "Walmart", url: "https://www.walmart.com", description: "Retail for everyday essentials." },
+                { name: "AliExpress", url: "https://www.aliexpress.com", description: "Global marketplace for affordable goods." }
+            ],
+            health: [
+                { name: "WebMD", url: "https://www.webmd.com", description: "Health information and tools." },
+                { name: "MyFitnessPal", url: "https://www.myfitnesspal.com", description: "Track diet and exercise." },
+                { name: "Healthline", url: "https://www.healthline.com", description: "Trusted health and wellness advice." },
+                { name: "Fitbit", url: "https://www.fitbit.com", description: "Fitness tracking and health insights." },
+                { name: "Calm", url: "https://www.calm.com", description: "Meditation and mental wellness app." }
+            ],
+            travel: [
+                { name: "TripAdvisor", url: "https://www.tripadvisor.com", description: "Travel reviews and recommendations." },
+                { name: "Booking.com", url: "https://www.booking.com", description: "Book hotels and accommodations." },
+                { name: "Kayak", url: "https://www.kayak.com", description: "Compare flights, hotels, and car rentals." },
+                { name: "Airbnb", url: "https://www.airbnb.com", description: "Unique stays and experiences." },
+                { name: "Skyscanner", url: "https://www.skyscanner.com", description: "Flight and travel deal comparisons." }
+            ]
+        };
+
+        function suggestWebsites() {
+            const userNeed = document.getElementById("userNeed").value;
+            const suggestionsDiv = document.getElementById("suggestions");
+            const websiteList = document.getElementById("websiteList");
+            
+            // Clear previous suggestions
+            websiteList.innerHTML = "";
+            
+            if (userNeed && websiteDatabase[userNeed]) {
+                suggestionsDiv.classList.remove("hidden");
+                websiteDatabase[userNeed].forEach(website => {
+                    const li = document.createElement("li");
+                    li.innerHTML = `<a href="${website.url}" target="_blank" class="text-blue-500 hover:underline">${website.name}</a> - ${website.description}`;
+                    websiteList.appendChild(li);
+                });
+            } else {
+                suggestionsDiv.classList.add("hidden");
+                alert("Please select a valid option.");
+            }
+        }
+    </script>
+</body>
+</html>
